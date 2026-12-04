@@ -73,9 +73,14 @@
     const escapeHtml = value => String(value || "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     function render(repos) {
       const query = search.value.trim().toLowerCase();
+      const featured = [
+        {name:"VardiyaCep",description:"Gece vardiyası, fazla mesai ve tahmini kazanç takibi.",url:"./vardiya-cep/",tag:"İş hayatı",icon:"◷"},
+        {name:"OdakCep",description:"YKS görevleri, ders takibi, odak sayacı ve hatırlatıcılar.",url:"./odak-cep/",tag:"YKS",icon:"◎"}
+      ].filter(app => (app.name + " " + app.description + " " + app.tag).toLowerCase().includes(query));
       const visible = repos.filter(repo => (repo.name + " " + (repo.description || "") + " " + (repo.language || "")).toLowerCase().includes(query));
-      count.textContent = visible.length + " proje";
-      grid.innerHTML = visible.map(repo => {
+      count.textContent = (visible.length + featured.length) + " proje";
+      const featuredHtml = featured.map(app => '<article class="card"><div class="card-top"><span class="repo-icon">' + app.icon + '</span><span class="badge">' + app.tag + '</span></div><h3>' + app.name + '</h3><p>' + app.description + '</p><div class="links"><a class="link primary" href="' + app.url + '">Uygulamayı aç ↗</a></div></article>').join("");
+      grid.innerHTML = featuredHtml + visible.map(repo => {
         const isSite = repo.name === username + ".github.io";
         const title = escapeHtml(repo.name);
         const description = escapeHtml(repo.description || (repo.language ? repo.language + " projesi." : "GitHub deposu."));
@@ -83,7 +88,7 @@
         const demo = isSite ? '<a class="link primary" href="./ygt/">Siteyi aç ↗</a>' : "";
         return '<article class="card"><div class="card-top"><span class="repo-icon">⌘</span><span class="badge">' + language + '</span></div><h3>' + title + '</h3><p>' + description + '</p><div class="links">' + demo + '<a class="link ' + (isSite ? "" : "primary") + '" href="' + escapeHtml(repo.html_url) + '" target="_blank" rel="noopener noreferrer">GitHub deposu ↗</a></div></article>';
       }).join("");
-      empty.style.display = visible.length ? "none" : "block";
+      empty.style.display = (visible.length + featured.length) ? "none" : "block";
     }
     search.addEventListener("input", () => render(window.publicRepos || []));
     fetch("https://api.github.com/users/" + username + "/repos?type=public&sort=updated&per_page=100")
