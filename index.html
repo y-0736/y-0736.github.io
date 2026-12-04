@@ -74,6 +74,7 @@
     function render(repos) {
       const query = search.value.trim().toLowerCase();
       const featured = [
+        {name:"Kontrol Merkezi",description:"Görevler, hedefler, notlar, yedekleme ve Debian ev sunucusu rehberi.",url:"./kontrol-merkezi/",tag:"Kişisel panel",icon:"⌂"},
         {name:"VardiyaCep",description:"Gece vardiyası, fazla mesai ve tahmini kazanç takibi.",url:"./vardiya-cep/",tag:"İş hayatı",icon:"◷"},
         {name:"OdakCep",description:"YKS görevleri, ders takibi, odak sayacı ve hatırlatıcılar.",url:"./odak-cep/",tag:"YKS",icon:"◎"}
       ].filter(app => (app.name + " " + app.description + " " + app.tag).toLowerCase().includes(query));
