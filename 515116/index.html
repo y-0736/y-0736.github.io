@@ -1,277 +1,170 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dinamik Medya Yöneticisi</title>
-    <style>
-        :root {
-            --bg-color: #0f172a;
-            --panel-bg: #1e293b;
-            --text-color: #f8fafc;
-            --accent-color: #3b82f6;
-            --accent-hover: #2563eb;
-            --loader-color: #38bdf8;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        header {
-            margin-bottom: 30px;
-            text-align: center;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            color: #fff;
-        }
-
-        .folder-tabs {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-        }
-
-        .tab-btn {
-            background-color: var(--panel-bg);
-            color: var(--text-color);
-            border: 2px solid transparent;
-            padding: 12px 24px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .tab-btn:hover {
-            border-color: var(--accent-color);
-        }
-
-        .tab-btn.active {
-            background-color: var(--accent-color);
-            color: white;
-        }
-
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 20px;
-        }
-
-        .image-card {
-            background-color: var(--panel-bg);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .image-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-        }
-
-        .image-wrapper {
-            position: relative;
-            width: 100%;
-            padding-top: 75%;
-            background-color: #000;
-        }
-
-        .image-wrapper img {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .image-info {
-            padding: 15px;
-        }
-
-        .image-name {
-            font-size: 0.9rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-bottom: 12px;
-            color: #cbd5e1;
-        }
-
-        .download-btn {
-            display: block;
-            width: 100%;
-            text-align: center;
-            background-color: var(--accent-color);
-            color: white;
-            padding: 10px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: background 0.2s ease;
-        }
-
-        .download-btn:hover {
-            background-color: var(--accent-hover);
-        }
-
-        /* Yükleniyor Efekti */
-        .spinner {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 50px;
-            font-size: 1.2rem;
-            color: var(--loader-color);
-        }
-
-        .empty-message {
-            text-align: center;
-            grid-column: 1 / -1;
-            padding: 40px;
-            color: #64748b;
-            font-size: 1.2rem;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="515116 medya galerisi">
+  <title>Medya Galerisi</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1120;--panel:#151f32;--muted:#9aa9bd;--text:#f3f6fb;--accent:#60a5fa;--line:#29364b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17243a,var(--bg) 55%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    .wrap{width:min(1200px,calc(100% - 32px));margin:auto;padding:38px 0 64px}header{text-align:center;margin-bottom:28px}h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 8px}header p,.muted{color:var(--muted)}
+    .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:24px 0}
+    #tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 15px;border-radius:999px;cursor:pointer;font:inherit}
+    .tab[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#071426;font-weight:700}
+    button:focus-visible,a:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+    #status{color:var(--muted);font-size:.92rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+    .card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel);min-width:0}.preview{width:100%;aspect-ratio:4/3;background:#050914;display:block;object-fit:cover}
+    .video-preview{display:grid;place-items:center;color:var(--muted);font-size:2.4rem}.info{padding:13px}.name{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 12px}
+    .actions{display:flex;gap:8px}.action{flex:1;text-align:center;border:0;border-radius:9px;padding:9px;background:#263b59;color:white;text-decoration:none;cursor:pointer;font:inherit;font-size:.9rem}.action.primary{background:#2563eb}
+    .empty{grid-column:1/-1;text-align:center;padding:48px 16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+    #retry{display:none;margin:12px auto 0;background:#263b59;color:white;border:1px solid var(--line);padding:9px 16px;border-radius:9px;cursor:pointer}
+    dialog{width:min(960px,calc(100% - 24px));max-height:90vh;border:1px solid var(--line);border-radius:16px;background:#070d18;color:white;padding:14px}
+    dialog::backdrop{background:#000c}dialog img,dialog video{display:block;max-width:100%;max-height:75vh;margin:auto}dialog .dialogbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}dialog button{background:#263b59;color:white;border:0;border-radius:8px;padding:9px 13px;cursor:pointer}
+    @media(max-width:560px){.wrap{padding-top:24px}.toolbar{align-items:flex-start}#tabs{width:100%}.tab{font-size:.9rem;padding:8px 11px}}
+  </style>
 </head>
 <body>
-
-<div class="container">
-    <header>
-        <h1>Medya Klasörleri</h1>
-        <p>GitHub'dan dinamik olarak yüklenen canlı klasör içeriği</p>
-    </header>
-
-    <div class="folder-tabs" id="folderTabs"></div>
-    <div class="gallery-grid" id="galleryGrid"></div>
-</div>
-
+  <main class="wrap">
+    <header><h1>Medya Galerisi</h1><p>515116 klasöründeki fotoğraf ve videolar</p></header>
+    <section class="toolbar" aria-label="Galeri kontrolleri"><nav id="tabs" aria-label="Klasörler"></nav><span id="status" role="status" aria-live="polite">Dosyalar yükleniyor…</span></section>
+    <button id="retry" type="button">Yeniden dene</button>
+    <section id="gallery" class="grid" aria-label="Medya dosyaları"></section>
+  </main>
+  <dialog id="viewer" aria-label="Medya görüntüleyici">
+    <div class="dialogbar"><strong id="viewer-title"></strong><button id="close-viewer" type="button">Kapat ✕</button></div>
+    <div id="viewer-content"></div>
+  </dialog>
 <script>
-    // ==================== 1. AYAR KISMI ====================
-    const GITHUB_USER = "y-0736"; // GitHub kullanıcı adın
-    const GITHUB_REPO = "y-0736.github.io"; // Repository (Depo) adın
-    
-    // Sabit kalmasını istediğin klasör isimleri (Birebir klasör adıyla aynı olmalı)
-    const folders = ["Temiz", "video", "Yüz", "Değiştirilebilcek"];
-    // ========================================================
+(() => {
+  "use strict";
+  const OWNER = "y-0736";
+  const REPO = "y-0736.github.io";
+  const ROOT = "515116";
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+  const tabs = document.getElementById("tabs");
+  const gallery = document.getElementById("gallery");
+  const status = document.getElementById("status");
+  const retry = document.getElementById("retry");
+  const viewer = document.getElementById("viewer");
+  const viewerContent = document.getElementById("viewer-content");
+  const viewerTitle = document.getElementById("viewer-title");
+  const imageExt = new Set(["jpg","jpeg","png","webp","gif","avif","svg"]);
+  const videoExt = new Set(["mp4","webm","mov","m4v"]);
+  let folders = [];
+  let mediaByFolder = new Map();
+  let activeFolder = "";
 
-    const folderTabs = document.getElementById('folderTabs');
-    const galleryGrid = document.getElementById('galleryGrid');
-    
-    let mediaData = {};
-    let activeFolder = folders[0];
-
-    // GitHub API'den belirli bir klasörün içindeki dosyaları çeken fonksiyon
-    async function fetchFolderContents(folderName) {
-        const url = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${encodeURIComponent(folderName)}`;
-        
-        try {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error("Dosyalar alınamadı");
-            const data = await response.json();
-            
-            // Sadece resim uzantılı olan dosyaları filtrele
-            const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'];
-            
-            return data
-                .filter(file => file.type === 'file' && validExtensions.some(ext => file.name.toLowerCase().endsWith(ext)))
-                .map(file => file.name);
-                
-        } catch (error) {
-            console.error(`${folderName} yüklenirken hata oluştu:`, error);
-            return [];
-        }
+  function extension(name) {
+    return name.includes(".") ? name.split(".").pop().toLowerCase() : "";
+  }
+  function assetUrl(path) {
+    return "https://raw.githubusercontent.com/" + OWNER + "/" + REPO + "/main/" +
+      path.split("/").map(encodeURIComponent).join("/");
+  }
+  async function requestJson(url) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, {signal:controller.signal, headers:{Accept:"application/vnd.github+json"}});
+      if (!response.ok) throw new Error(response.status === 403 ? "GitHub API sınırına ulaşıldı. Biraz sonra tekrar dene." : "GitHub yanıtı: " + response.status);
+      return await response.json();
+    } finally { clearTimeout(timeout); }
+  }
+  function setEmpty(message) {
+    gallery.replaceChildren();
+    const box = document.createElement("p");
+    box.className = "empty";
+    box.textContent = message;
+    gallery.append(box);
+  }
+  function openViewer(item) {
+    viewerContent.replaceChildren();
+    viewerTitle.textContent = item.name;
+    const url = assetUrl(item.path);
+    let media;
+    if (videoExt.has(extension(item.name))) {
+      media = document.createElement("video");
+      media.controls = true;
+      media.autoplay = true;
+      media.playsInline = true;
+    } else {
+      media = document.createElement("img");
+      media.alt = item.name;
     }
-
-    // Tüm klasörleri sırayla tarayıp hafızaya alan ana fonksiyon
-    async function initGallery() {
-        galleryGrid.innerHTML = '<div class="spinner">🔄 Dosya listesi güncelleniyor, lütfen bekleyin...</div>';
-        
-        // Tüm klasörleri paralel olarak GitHub API'den sorgula
-        const fetchPromises = folders.map(async (folder) => {
-            mediaData[folder] = await fetchFolderContents(folder);
-        });
-        
-        await Promise.all(fetchPromises);
-        
-        renderTabs();
-        renderGallery();
+    media.src = url;
+    viewerContent.append(media);
+    if (typeof viewer.showModal === "function") viewer.showModal();
+    else viewer.setAttribute("open", "");
+  }
+  function renderTabs() {
+    tabs.replaceChildren();
+    folders.forEach(folder => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "tab";
+      button.textContent = folder + " (" + (mediaByFolder.get(folder)?.length || 0) + ")";
+      button.setAttribute("aria-pressed", String(folder === activeFolder));
+      button.addEventListener("click", () => { activeFolder = folder; renderTabs(); renderGallery(); });
+      tabs.append(button);
+    });
+  }
+  function renderGallery() {
+    gallery.replaceChildren();
+    const items = mediaByFolder.get(activeFolder) || [];
+    if (!items.length) { setEmpty("Bu klasörde görüntülenebilir fotoğraf veya video bulunamadı."); return; }
+    items.forEach(item => {
+      const ext = extension(item.name);
+      const isVideo = videoExt.has(ext);
+      const card = document.createElement("article");
+      card.className = "card";
+      const preview = isVideo ? document.createElement("div") : document.createElement("img");
+      preview.className = isVideo ? "preview video-preview" : "preview";
+      if (isVideo) { preview.textContent = "▶"; preview.setAttribute("aria-label","Video"); }
+      else { preview.src = assetUrl(item.path); preview.alt = item.name; preview.loading = "lazy"; }
+      card.append(preview);
+      const info = document.createElement("div"); info.className = "info";
+      const name = document.createElement("p"); name.className = "name"; name.textContent = item.name; name.title = item.name;
+      const actions = document.createElement("div"); actions.className = "actions";
+      const open = document.createElement("button"); open.type = "button"; open.className = "action primary"; open.textContent = "Önizle";
+      open.addEventListener("click", () => openViewer(item));
+      const download = document.createElement("a"); download.className = "action"; download.textContent = "Aç / indir";
+      download.href = assetUrl(item.path); download.target = "_blank"; download.rel = "noopener noreferrer";
+      actions.append(open, download); info.append(name, actions); card.append(info); gallery.append(card);
+    });
+  }
+  async function init() {
+    retry.style.display = "none";
+    status.textContent = "Klasörler yükleniyor…";
+    setEmpty("GitHub dosya listesi alınıyor…");
+    try {
+      const listing = await requestJson(API + ROOT);
+      folders = listing.filter(item => item.type === "dir").map(item => item.name).sort((a,b) => a.localeCompare(b,"tr"));
+      if (!folders.length) throw new Error("515116 içinde klasör bulunamadı.");
+      const results = await Promise.all(folders.map(async folder => {
+        const files = await requestJson(API + ROOT + "/" + encodeURIComponent(folder));
+        return [folder, files.filter(file => file.type === "file" && (imageExt.has(extension(file.name)) || videoExt.has(extension(file.name))))
+          .map(file => ({name:file.name,path:file.path})).sort((a,b) => a.name.localeCompare(b.name,"tr"))];
+      }));
+      mediaByFolder = new Map(results);
+      activeFolder = folders[0];
+      renderTabs(); renderGallery();
+      const total = results.reduce((sum, entry) => sum + entry[1].length, 0);
+      status.textContent = total + " medya dosyası · " + folders.length + " klasör";
+    } catch (error) {
+      console.error("Galeri yüklenemedi:", error);
+      status.textContent = error.message || "Galeri yüklenemedi.";
+      setEmpty("Dosya listesi alınamadı. İnternet bağlantını kontrol edip yeniden deneyebilirsin.");
+      retry.style.display = "block";
     }
-
-    // Sekme Butonlarını Çizen Fonksiyon
-    function renderTabs() {
-        folderTabs.innerHTML = '';
-        folders.forEach(folderName => {
-            const button = document.createElement('button');
-            button.className = `tab-btn ${folderName === activeFolder ? 'active' : ''}`;
-            button.innerHTML = `📁 ${folderName} (${mediaData[folderName]?.length || 0})`;
-            
-            button.addEventListener('click', () => {
-                activeFolder = folderName;
-                renderTabs();
-                renderGallery();
-            });
-            folderTabs.appendChild(button);
-        });
-    }
-
-    // Resimleri Ekrana Basan Fonksiyon
-    function renderGallery() {
-        galleryGrid.innerHTML = '';
-        const images = mediaData[activeFolder];
-
-        if (!images || images.length === 0) {
-            galleryGrid.innerHTML = '<div class="empty-message">Bu klasör boş veya resim bulunamadı.</div>';
-            return;
-        }
-
-        images.forEach(imageName => {
-            // GitHub Pages üzerindeki yerel yolunu oluşturuyoruz
-            const imagePath = `${activeFolder}/${imageName}`;
-
-            const card = document.createElement('div');
-            card.className = 'image-card';
-            card.innerHTML = `
-                <div class="image-wrapper">
-                    <img src="${imagePath}" alt="${imageName}" loading="lazy">
-                </div>
-                <div class="image-info">
-                    <div class="image-name" title="${imageName}">${imageName}</div>
-                    <a href="${imagePath}" download="${imageName}" class="download-btn">📥 İndir</a>
-                </div>
-            `;
-            galleryGrid.appendChild(card);
-        });
-    }
-
-    // Sayfa açıldığında operasyonu başlat
-    initGallery();
+  }
+  retry.addEventListener("click", init);
+  document.getElementById("close-viewer").addEventListener("click", () => viewer.close());
+  viewer.addEventListener("click", event => { if (event.target === viewer) viewer.close(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && viewer.open) viewer.close(); });
+  init();
+})();
 </script>
-
 </body>
 </html>
