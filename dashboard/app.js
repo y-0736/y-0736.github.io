@@ -16,12 +16,18 @@ const HOLIDAYS = [
 ];
 
 // 2. CORE UI KONTROLLERİ
-window.showPage = (p) => {
+window.showPage = (p, trigger) => {
     document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
     document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
     const targetPage = document.getElementById(p);
     if (targetPage) targetPage.classList.remove('hidden');
-    if (event && event.currentTarget) event.currentTarget.classList.add('active');
+    if (trigger && trigger.classList) {
+        trigger.classList.add('active');
+    } else {
+        const navItem = [...document.querySelectorAll('.nav-item')]
+            .find(item => (item.getAttribute('onclick') || '').includes(p));
+        if (navItem) navItem.classList.add('active');
+    }
 };
 
 window.toggleDarkMode = () => document.body.classList.toggle('dark-mode');
@@ -70,9 +76,11 @@ function updateTime() {
 // 4. API SERVİSLERİ (Ayet, Namaz, Motivasyon)
 async function fetchPrayers() {
     try {
-        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${CONFIG.city}&country=${CONFIG.country}&method=13`);
+        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(CONFIG.city)}&country=${encodeURIComponent(CONFIG.country)}&method=13`);
+        if (!res.ok) throw new Error(`Namaz servisi HTTP ${res.status}`);
         const data = await res.json();
-        const timings = data.data.timings;
+        const timings = data?.data?.timings;
+        if (!timings) throw new Error("Namaz vakitleri yanıtı geçersiz.");
         const now = new Date();
         const pOrder = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
         const pTr = { "Fajr": "İmsak", "Dhuhr": "Öğle", "Asr": "İkindi", "Maghrib": "Akşam", "Isha": "Yatsı" };
@@ -149,12 +157,17 @@ async function fetchDailyAyah() {
             fetch(`https://api.alquran.cloud/v1/ayah/${randomAyah}`),
             fetch(`https://api.alquran.cloud/v1/ayah/${randomAyah}/tr.diyanet`)
         ]);
+        if (!arRes.ok || !trRes.ok) throw new Error("Ayet servisi yanıt vermedi.");
         const arData = await arRes.json();
         const trData = await trRes.json();
+        if (!arData?.data?.text || !trData?.data?.text) throw new Error("Ayet verisi eksik.");
 
-        document.getElementById('quran-arabic').innerText = arData.data.text;
-        document.getElementById('quran-tr').innerText = trData.data.text;
-        document.getElementById('quran-info').innerText = `${arData.data.surah.englishName} ${arData.data.numberInSurah}`;
+        const arabicEl = document.getElementById('quran-arabic');
+        const turkishEl = document.getElementById('quran-tr');
+        const infoEl = document.getElementById('quran-info');
+        if (arabicEl) arabicEl.innerText = arData.data.text;
+        if (turkishEl) turkishEl.innerText = trData.data.text;
+        if (infoEl) infoEl.innerText = `${arData.data.surah.englishName} ${arData.data.numberInSurah}`;
     } catch (e) { console.error("Ayet Hatası"); }
 }
 
@@ -205,23 +218,12 @@ window.updateModalPreview = () => {
     const authorEl = document.getElementById('modal-quote-author');
     const uploadContainer = document.getElementById('upload-container');
     const input = document.getElementById('m-font-size');
-    let value = parseInt(input.value);
+    if (!previewBox || !bodyEl || !input || !authorEl) return;
 
-    // Eğer değer sayı değilse veya 16'dan küçükse
-    if (isNaN(value) || value < 16) {
-        // İstersen burada hemen 16'ya eşitleyebilirsin:
-        input.value = 16;
-    }
-
-    // Değer 40'tan büyükse üst sınırı da koruyalım
-    if (value > 40) {
-        input.value = 40;
-    }
-
-    // Önizleme güncelleme kodların buraya...
-    console.log("Şu anki font boyutu:", value);
-
-    if (!previewBox || !bodyEl) return;
+    let value = Number.parseInt(input.value, 10);
+    if (!Number.isFinite(value)) value = 24;
+    value = Math.min(40, Math.max(16, value));
+    input.value = String(value);
 
     // Formdan güncel değerleri al
     const bgType = document.getElementById('m-bg-type').value;
@@ -284,14 +286,23 @@ window.updateModalPreview = () => {
 
 };
 
-window.downloadFinalImage = () => {
+window.downloadFinalImage = async () => {
     const previewBox = document.getElementById('modal-preview-box');
-    html2canvas(previewBox, { scale: 3, backgroundColor: null }).then(canvas => {
+    if (!previewBox) return;
+    if (typeof window.html2canvas !== "function") {
+        alert("Görsel dışa aktarma kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar dene.");
+        return;
+    }
+    try {
+        const canvas = await window.html2canvas(previewBox, { scale: 3, backgroundColor: null });
         const link = document.createElement('a');
         link.download = `odak26-${Date.now()}.png`;
-        link.href = canvas.toDataURL();
+        link.href = canvas.toDataURL("image/png");
         link.click();
-    });
+    } catch (error) {
+        console.error("Görsel dışa aktarılamadı:", error);
+        alert("Görsel oluşturulamadı. Fotoğrafı veya tasarımı kontrol edip tekrar dene.");
+    }
 };
 
 let pMin = 25, pSec = 0, pInt = null;
@@ -344,20 +355,29 @@ function buildCal() {
     const grid = document.getElementById('main-cal');
     if (!grid) return;
     const now = new Date();
-    document.getElementById('mounth').innerText = now.toLocaleString('tr-TR', { month: 'long' });
+    const monthLabel = document.getElementById('mounth');
+    if (monthLabel) monthLabel.innerText = now.toLocaleString('tr-TR', { month: 'long', year: 'numeric' });
 
-    for (let i = 1; i <= 31; i++) {
-        const d = document.createElement('div');
-        d.className = `cal-day ${i === now.getDate() ? 'today' : ''}`;
-        d.innerText = i;
-        d.onclick = () => {
+    grid.replaceChildren();
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(now.getFullYear(), now.getMonth(), day);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `cal-day ${day === now.getDate() ? 'today' : ''}`;
+        cell.textContent = String(day);
+        cell.setAttribute('aria-label', date.toLocaleDateString('tr-TR'));
+        cell.addEventListener('click', () => {
             document.querySelectorAll('.cal-day').forEach(x => x.classList.remove('selected'));
-            d.classList.add('selected');
-            document.getElementById('custom-goal').style.display = 'block';
+            cell.classList.add('selected');
+            const goal = document.getElementById('custom-goal');
+            if (goal) goal.style.display = 'block';
             if (window.customInterval) clearInterval(window.customInterval);
-            window.customInterval = setInterval(() => tickCounter('custom-timer', new Date(2026, now.getMonth(), i)), 1000);
-        };
-        grid.appendChild(d);
+            date.setHours(23, 59, 59, 999);
+            tickCounter('custom-timer', date);
+            window.customInterval = setInterval(() => tickCounter('custom-timer', date), 1000);
+        });
+        grid.appendChild(cell);
     }
 }
 
