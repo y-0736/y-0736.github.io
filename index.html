@@ -89,9 +89,9 @@
     fetch("https://api.github.com/users/" + username + "/repos?type=public&sort=updated&per_page=100")
       .then(response => { if (!response.ok) throw new Error("GitHub API yanıt vermedi"); return response.json(); })
       .then(repos => {
-        window.publicRepos = repos.filter(repo => !repo.fork && !repo.archived);
+        window.publicRepos = repos;
         render(window.publicRepos);
-        status.textContent = "Liste GitHub'dan otomatik güncellenir. Yalnızca herkese açık, arşivlenmemiş depolar gösterilir.";
+        status.textContent = "Liste GitHub'dan otomatik güncellenir. Herkese açık depolar otomatik listelenir.";
       })
       .catch(() => {
         window.publicRepos = [];
