@@ -75,6 +75,13 @@
       const query = search.value.trim().toLowerCase();
       const featured = [
         {name:"Kontrol Merkezi",description:"Görevler, hedefler, notlar, yedekleme ve Debian ev sunucusu rehberi.",url:"./kontrol-merkezi/",tag:"Kişisel panel",icon:"⌂"},
+        {name:"ParaCep",description:"Gelir, gider, maaş ve birikim takibi.",url:"./para-cep/",tag:"Finans",icon:"₺"},
+        {name:"RutinCep",description:"Günlük bakım ve alışkanlık takibi.",url:"./rutin-cep/",tag:"Rutin",icon:"✓"},
+        {name:"YKS Planlayıcı",description:"Ders, konu ve çalışma süresi takibi.",url:"./yks-planlayici/",tag:"Eğitim",icon:"◎"},
+        {name:"SunucuPanel",description:"Debian kontrol listesi ve sistem raporu.",url:"./sunucu-panel/",tag:"Sunucu",icon:"⌘"},
+        {name:"Hafıza",description:"Aranabilir kişisel not ve fikir arşivi.",url:"./hafiza/",tag:"Bilgi",icon:"▤"},
+        {name:"FitLog",description:"Antrenman, kilo ve ölçüm günlüğü.",url:"./fitlog/",tag:"Fitness",icon:"↗"},
+        {name:"Otomasyon Merkezi",description:"Hatırlatmalar ve cron komutu oluşturucu.",url:"./otomasyon-merkezi/",tag:"Otomasyon",icon:"⏱"},
         {name:"VardiyaCep",description:"Gece vardiyası, fazla mesai ve tahmini kazanç takibi.",url:"./vardiya-cep/",tag:"İş hayatı",icon:"◷"},
         {name:"OdakCep",description:"YKS görevleri, ders takibi, odak sayacı ve hatırlatıcılar.",url:"./odak-cep/",tag:"YKS",icon:"◎"}
       ].filter(app => (app.name + " " + app.description + " " + app.tag).toLowerCase().includes(query));
