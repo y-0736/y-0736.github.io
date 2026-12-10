@@ -1,0 +1,2 @@
+# Optional cross-platform system metrics support
+psutil>=5.9.8
