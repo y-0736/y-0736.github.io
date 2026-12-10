@@ -181,11 +181,23 @@ class Handler(SimpleHTTPRequestHandler):
             print(f"[api] {self.client_address[0]} {self.command} {self.path.split('?')[0]}")
 
 
+def get_lan_ip():
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        # UDP connect selects the outbound interface without sending a packet.
+        probe.connect(("192.0.2.1", 80))
+        return probe.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        probe.close()
+
+
 if __name__ == "__main__":
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     print("\nPhoneDeck Agent hazır.")
     print(f"Bu bilgisayarda: http://127.0.0.1:{PORT}/")
-    print(f"Yerel ağ adresi: http://{socket.gethostbyname(socket.gethostname())}:{PORT}/")
+    print(f"Yerel ağ adresi: http://{get_lan_ip()}:{PORT}/")
     print(f"Eşleştirme kodu: {PAIR_CODE}")
     print("Telefon ve bilgisayar aynı Wi-Fi ağında olmalı.")
     print("Güvenlik: Bu portu internete açma; yönlendiricide port yönlendirme yapma.\n")
