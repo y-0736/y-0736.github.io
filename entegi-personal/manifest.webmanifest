@@ -1,1 +1,9 @@
-{"name":"PazarPilot Kişisel Ticaret Paneli","short_name":"PazarPilot","start_url":"./","display":"standalone","background_color":"#0d120f","theme_color":"#101512","description":"Ürün, sipariş, stok ve kârlılık yönetimi."}
+{
+  "name": "Entegi Personal — Kişisel Ticaret Paneli",
+  "short_name": "Entegi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b100d",
+  "theme_color": "#101512",
+  "description": "Ürün, stok, sipariş ve kârlılığı tek yerden yöneten kişisel ticaret paneli."
+}
