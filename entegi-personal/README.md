@@ -1,22 +1,25 @@
 # PazarPilot — Kişisel Ticaret Paneli
 
-Entegi gibi pazaryeri operasyonlarını tek yerde toplama fikrinden esinlenen, ancak kendi arayüzü ve koduyla geliştirilmiş ücretsiz/kişisel bir araçtır.
+Entegi'deki çok kanallı operasyon fikrinden esinlenen, özgün arayüz ve kodla geliştirilmiş ücretsiz kişisel panel.
 
 ## Özellikler
-- Ürün kataloğu: SKU, kategori, maliyet, satış fiyatı, stok ve kanal
-- Sipariş kaydı: adet, satış, kesinti, durum ve tahmini sipariş kârı
-- Stokların siparişle otomatik azaltılması ve düşük stok uyarıları
-- Komisyon, kargo, paketleme, reklam ve vergi varsayımlarıyla birim kâr hesabı
-- Hedef kâr marjı ve hedef tutara göre fiyat hesaplama
-- CSV ürün içe/dışa aktarımı; JSON tam yedekleme/geri yükleme
-- Mobil uyumlu PWA kabuğu
-- Hesap, abonelik veya sunucu gerektirmeyen yerel saklama
+- Ürün kataloğu: SKU, maliyet, fiyat, stok ve kanal
+- Sipariş kaydı, tahmini kâr ve stok azaltma
+- Komisyon/kargo/vergi varsayımlarıyla fiyat ve kâr hesaplama
+- CSV içe/dışa aktarım ve JSON yedekleme
+- Ürün kartlarında barkod, marka, açıklama, HTTPS görsel URL'leri ve pazaryerine özel kategori/özellik alanları
+- Trendyol Product V2 JSON dışa aktarımı
+- Hepsiburada ürün alanları için eşleştirme CSV'si
+- Etsy taslak ilan alanları için API JSON çalışma dosyası
+- Mobil uyumlu PWA; veriler tarayıcıda yerel saklanır
 
-## Yayın
-GitHub Pages üzerinde `/entegi-personal/` yolundan açılır.
+## Pazaryeri dışa aktarımları
+- **Trendyol:** Product V2 `items` yapısında JSON üretir. Barkod, başlık, model kodu, marka/kategori ID, stok, açıklama, fiyat, KDV, görseller ve kategori attribute JSON'u ister. Trendyol kategori/marka/attribute ID'leri satıcı hesabından ve güncel katalog servislerinden alınmalıdır.
+- **Hepsiburada:** Ürün temel alanlarını CSV'ye aktarır. Bu dosya Hepsiburada'nın nihai feed şeması olarak garanti edilmez; satıcı hesabının kategori ve zorunlu özellik eşleştirmesine göre uyarlanmalıdır.
+- **Etsy:** Fiziksel ilan için gerekli alanları taslak JSON'a çıkarır. Etsy API, ilan oluştururken OAuth ve API anahtarı ister; görsellerin ayrıca Etsy'ye yüklenip image ID'lerinin alınması gerekir. Üretilen JSON doğrudan API isteği değildir.
 
-## Önemli entegrasyon sınırı
-Bu proje şu an gerçek pazaryeri API entegrasyonu değildir. Trendyol/Hepsiburada vb. canlı ürün-sipariş-stok senkronizasyonu, kargo etiketi ve e-fatura işlemleri için platformların API erişimi, kimlik doğrulama ve güvenli bir backend gerekir. API anahtarlarını GitHub'a veya tarayıcı koduna koymayın. Mevcut sürüm manuel CSV/JSON veri akışıyla çalışan kişisel operasyon panelidir.
+## Canlı entegrasyon sınırı
+Bu sürüm doğrudan pazaryeri hesabına bağlanıp ürün yayınlamaz; sipariş çekmez ve canlı stok/fiyat senkronizasyonu yapmaz. Bunun için resmi API erişimi, OAuth/kimlik doğrulama, mağaza izinleri ve güvenli backend gerekir. API anahtarlarını GitHub'a veya tarayıcı tarafındaki koda koymayın.
 
-## Veri
-Veriler bu tarayıcı profilinin `localStorage` alanında tutulur. Tarayıcı verilerini temizlemeden önce JSON yedeği alın. Bu sürüm tek kişisel kullanıcı içindir.
+## Yayın ve veri
+GitHub Pages üzerinde `/entegi-personal/` yolundan açılır. Veriler tarayıcı `localStorage` alanında tutulur; tarayıcı verilerini temizlemeden önce JSON yedeği alın.
