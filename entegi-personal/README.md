@@ -23,3 +23,10 @@ Bu sürüm doğrudan pazaryeri hesabına bağlanıp ürün yayınlamaz; sipariş
 
 ## Yayın ve veri
 GitHub Pages üzerinde `/entegi-personal/` yolundan açılır. Veriler tarayıcı `localStorage` alanında tutulur; tarayıcı verilerini temizlemeden önce JSON yedeği alın.
+
+
+## Mağaza açılmadan önce fiyat simülasyonu
+
+PazarPilot'un fiyat laboratuvarında ürün alış maliyeti, kargo, paketleme ve diğer sabit giderleri girerek Trendyol, Hepsiburada ve Etsy için ayrı satış fiyatı tahmini alınabilir. Her kanalın komisyon ve ek sabit kesinti varsayımları kullanıcı tarafından değiştirilebilir; hedef net kâr marjı üzerinden önerilen fiyat, tahmini toplam gider ve birim net kâr karşılaştırılır.
+
+**Önemli:** İlk açılış değerleri yalnızca örnek simülasyon girdileridir; pazaryerlerinin resmî/güncel komisyon tarifesi değildir. Gerçek kategori, satıcı sözleşmesi, kampanya, kargo, ödeme, iade ve vergi koşullarıyla güncellenmelidir. Simülasyon doğrudan pazaryerinde fiyat yayınlamaz.
