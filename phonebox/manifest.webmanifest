@@ -1,0 +1,12 @@
+{
+  "name": "PhoneDeck · Yiğit OS",
+  "short_name": "PhoneDeck",
+  "description": "Bilgisayarını telefonundan izle.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090e16",
+  "theme_color": "#0a0f18",
+  "lang": "tr",
+  "icons": []
+}
