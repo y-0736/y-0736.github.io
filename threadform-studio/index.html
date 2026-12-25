@@ -14,6 +14,20 @@ button{border:1px solid var(--line);background:#253329;color:#eaf2ec;padding:9px
 .row{display:flex;gap:7px}.row button{flex:1}.value{float:right;color:var(--mint);font-variant-numeric:tabular-nums}
 .stage{display:flex;flex-direction:column;min-width:0}.bar,.foot{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--line);font-size:11px;color:#cbd8ce}.foot{border-top:1px solid var(--line);border-bottom:0;color:var(--muted)}#view{flex:1;min-height:320px;position:relative}canvas{display:block}.tag{position:absolute;top:14px;left:14px;color:#c7d8cb;font-size:10px;letter-spacing:.12em;pointer-events:none}
 @media(max-width:760px){main{height:auto;min-height:calc(100vh - 64px);grid-template-columns:1fr;padding:9px}.stage{min-height:62vh;order:0}aside{order:1}#view{min-height:55vh}header{padding:0 13px}}
+
+/* Light studio theme */
+:root{color-scheme:light;--bg:#f5f7f5;--panel:#ffffff;--line:#dce5de;--muted:#68776d;--mint:#2f8050}
+body{background:#f5f7f5;color:#1d2a21}
+header{background:#fff;border-bottom-color:#dce5de}
+.brand small{color:#68776d}
+aside,.stage{background:#fff;border-color:#dce5de;box-shadow:0 8px 28px rgba(28,55,37,.06)}
+.bar,.foot{color:#53645a;border-color:#e3eae5}
+.hint,label{color:#64736a}
+button{background:#f0f4f1;color:#243329;border-color:#d5dfd8}
+button.active,button.primary{background:#bce8c8;color:#183323;border-color:#9bd7ad}
+input[type=color],aside input:not([type=range]){background:#fff;color:#1d2a21;border-color:#d5dfd8}
+#view{background:radial-gradient(ellipse at 50% 42%,#ffffff 0%,#f4f7f4 72%,#edf2ee 100%)}
+.tag{color:#66766b}
 </style></head><body>
 <header><div class="brand">THREADFORM<small>3D GARMENT LAB / LIVE PREVIEW</small></div><div class="row"><button id="reset">Görünümü sıfırla</button><button class="primary" id="shot">PNG dışa aktar</button></div></header>
 <main><aside><h2>Oversized T-shirt</h2><p class="hint">Askıda duran tişört için kumaş görünümü, süzülme ve rüzgâr ayarları. Model fareyle döndürülebilir.</p>
