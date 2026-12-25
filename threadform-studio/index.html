@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threadform — 3D Garment Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#101612;--panel:#19221c;--line:#304036;--muted:#9aaa9f;--mint:#a8e0b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 68% 38%,#344b3a,#111812 70%);color:#edf4ee;font:14px system-ui;min-height:100vh}
+header{height:64px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#111913cc}
+.brand{font-weight:800;letter-spacing:.12em}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:500}
+main{display:grid;grid-template-columns:310px 1fr;gap:16px;padding:16px;height:calc(100vh - 64px)}
+aside,.stage{background:#19221cdd;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+aside{padding:18px;overflow:auto}h2{font-size:15px;margin:0 0 6px}.hint{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 18px}
+label{display:block;font-size:11px;color:#cbd7ce;margin:14px 0 6px}input[type=range]{width:100%;accent-color:var(--mint)}input[type=color]{width:100%;height:36px;background:#101712;border:1px solid var(--line);border-radius:7px}
+button{border:1px solid var(--line);background:#253329;color:#eaf2ec;padding:9px 11px;border-radius:8px;font-weight:600;font-size:11px;cursor:pointer}button.active,button.primary{background:var(--mint);color:#132018;border-color:var(--mint)}
+.row{display:flex;gap:7px}.row button{flex:1}.value{float:right;color:var(--mint);font-variant-numeric:tabular-nums}
+.stage{display:flex;flex-direction:column;min-width:0}.bar,.foot{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--line);font-size:11px;color:#cbd8ce}.foot{border-top:1px solid var(--line);border-bottom:0;color:var(--muted)}#view{flex:1;min-height:320px;position:relative}canvas{display:block}.tag{position:absolute;top:14px;left:14px;color:#c7d8cb;font-size:10px;letter-spacing:.12em;pointer-events:none}
+@media(max-width:760px){main{height:auto;min-height:calc(100vh - 64px);grid-template-columns:1fr;padding:9px}.stage{min-height:62vh;order:0}aside{order:1}#view{min-height:55vh}header{padding:0 13px}}
+</style></head><body>
+<header><div class="brand">THREADFORM<small>3D GARMENT LAB / LIVE PREVIEW</small></div><div class="row"><button id="reset">Görünümü sıfırla</button><button class="primary" id="shot">PNG dışa aktar</button></div></header>
+<main><aside><h2>Oversized T-shirt</h2><p class="hint">Askıda duran tişört için kumaş görünümü, süzülme ve rüzgâr ayarları. Model fareyle döndürülebilir.</p>
+<label>Kumaş rengi</label><input id="color" type="color" value="#527d5e">
+<label>Rüzgâr şiddeti <span class="value" id="windV">0.35</span></label><input id="wind" type="range" min="0" max="1.5" step=".01" value=".35">
+<label>Süzülme genliği <span class="value" id="floatV">0.06</span></label><input id="float" type="range" min="0" max=".25" step=".005" value=".06">
+<label>Hareket hızı <span class="value" id="speedV">1.00×</span></label><input id="speed" type="range" min=".2" max="2" step=".05" value="1">
+<label>Baskı metni</label><input id="print" value="BUILD IT. NOT GENERATE IT." style="width:100%;padding:10px;background:#101712;color:white;border:1px solid var(--line);border-radius:7px">
+<label>Görünüm</label><div class="row"><button class="active" data-view="front">Ön</button><button data-view="back">Arka</button><button data-view="side">Yan</button></div>
+<div class="row" style="margin-top:14px"><button id="pause">Hareketi durdur</button><button class="primary" id="gust">Rüzgâr ver ↗</button></div>
+</aside><section class="stage"><div class="bar"><b>3D GARMENT PREVIEW</b><span>DRAG TO ORBIT · SCROLL TO ZOOM</span></div><div id="view"><span class="tag">COTTON JERSEY / OVERSIZED FIT</span></div><div class="foot"><span id="status">● CANLI SÜZÜLME AKTİF</span><span>THREE.JS · PROCEDURAL CLOTH</span></div></section></main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js';
+const $=id=>document.getElementById(id),view=$('view'),scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(34,1,.1,50);camera.position.set(0,.1,4.2);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;view.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.target.set(0,0,0);
+scene.add(new THREE.HemisphereLight(0xeaf5ed,0x17231b,2));
+const key=new THREE.DirectionalLight(0xfff4e6,3);key.position.set(-3,4,4);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9acba7,2);rim.position.set(2,2,-3);scene.add(rim);
+const uniforms={time:{value:0},wind:{value:.35},gust:{value:0},fl:{value:.06}};
+const material=new THREE.MeshStandardMaterial({color:$('color').value,roughness:.9,metalness:0,side:THREE.DoubleSide});
+material.onBeforeCompile=s=>{s.uniforms.uTime=uniforms.time;s.uniforms.uWind=uniforms.wind;s.uniforms.uGust=uniforms.gust;s.uniforms.uFloat=uniforms.fl;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;uniform float uWind;uniform float uGust;uniform float uFloat;').replace('#include <begin_vertex>',`#include <begin_vertex>
+float hem=1.0-smoothstep(-.85,.8,position.y);
+float edge=smoothstep(.05,.8,abs(position.x));
+float wave=sin(uTime*2.1+position.y*5.0+position.x*3.0);
+float ripple=sin(uTime*3.0-position.y*7.0+position.x*4.0);
+float a=uWind*.035+uGust*.07+uFloat*.18;
+transformed.x+=wave*a*hem*(.3+edge*.7);
+transformed.z+=ripple*a*hem;
+transformed.y+=sin(uTime*1.4+position.x*3.0)*a*.18*hem;`);};
+material.customProgramCacheKey=()=> 'threadform-cloth';
+const garment=new THREE.Group();scene.add(garment);
+function shirtShape(){const s=new THREE.Shape();s.moveTo(-.48,.92);s.quadraticCurveTo(-.68,.88,-.88,.72);s.lineTo(-1.13,.18);s.quadraticCurveTo(-1.15,.1,-1.06,.06);s.lineTo(-.82,-.02);s.lineTo(-.63,.36);s.lineTo(-.59,-.9);s.quadraticCurveTo(0,-.98,.59,-.9);s.lineTo(.63,.36);s.lineTo(.82,-.02);s.lineTo(1.06,.06);s.quadraticCurveTo(1.15,.1,1.13,.18);s.lineTo(.88,.72);s.quadraticCurveTo(.68,.88,.48,.92);s.quadraticCurveTo(0,.72,-.48,.92);const n=new THREE.Path();n.absellipse(0,.86,.18,.115,0,Math.PI*2,true);s.holes.push(n);return s;}
+const geo=new THREE.ExtrudeGeometry(shirtShape(),{depth:.16,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.035,bevelThickness:.035,curveSegments:24});geo.computeVertexNormals();
+const body=new THREE.Mesh(geo,material);body.position.z=-.08;body.castShadow=true;garment.add(body);
+const collar=new THREE.Mesh(new THREE.TorusGeometry(.185,.026,14,56),new THREE.MeshStandardMaterial({color:'#365941',roughness:.92}));collar.position.set(0,.85,.13);garment.add(collar);
+const printCanvas=document.createElement('canvas');printCanvas.width=1024;printCanvas.height=512;const pc=printCanvas.getContext('2d');
+const printTex=new THREE.CanvasTexture(printCanvas);printTex.colorSpace=THREE.SRGBColorSpace;
+const printMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.52),new THREE.MeshBasicMaterial({map:printTex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));printMesh.position.set(0,.18,.135);printMesh.renderOrder=3;garment.add(printMesh);
+function drawPrint(){pc.clearRect(0,0,1024,512);pc.fillStyle='#f7f7ed';pc.font='900 78px system-ui';pc.textAlign='center';pc.textBaseline='middle';const words=$('print').value.split(' ');let line='',lines=[];for(const w of words){if((line+' '+w).trim().length>17){lines.push(line);line=w}else line+=(line?' ':'')+w}if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>pc.fillText(l,512,160+i*105,960));printTex.needsUpdate=true;}drawPrint();$('print').addEventListener('input',drawPrint);
+const hangerMat=new THREE.MeshStandardMaterial({color:'#d8ded9',metalness:.45,roughness:.32});
+const hanger=new THREE.Group();scene.add(hanger);const bar=new THREE.Mesh(new THREE.TorusGeometry(.72,.018,10,64,Math.PI),hangerMat);bar.scale.y=.56;bar.position.y=1.02;bar.rotation.z=Math.PI;hanger.add(bar);
+const hook=new THREE.Mesh(new THREE.TorusGeometry(.105,.015,10,32,Math.PI*1.55),hangerMat);hook.position.y=1.34;hook.rotation.z=Math.PI*.65;hanger.add(hook);
+function resize(){const w=view.clientWidth,h=view.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(view);resize();
+let running=true,t=0,g=0,last=performance.now();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(running){t+=dt*Number($('speed').value);uniforms.time.value=t;uniforms.wind.value=Number($('wind').value);uniforms.fl.value=Number($('float').value);uniforms.gust.value=g;g*=Math.pow(.2,dt);hanger.position.y=Math.sin(t*1.3)*Number($('float').value)*.22;hanger.rotation.z=Math.sin(t*.8)*.018;garment.rotation.z=Math.sin(t*.8)*.012;}orbit.update();renderer.render(scene,camera)}requestAnimationFrame(animate);
+$('color').oninput=e=>{material.color.set(e.target.value);collar.material.color.set(e.target.value)};
+$('wind').oninput=e=>$('windV').textContent=Number(e.target.value).toFixed(2);$('float').oninput=e=>$('floatV').textContent=Number(e.target.value).toFixed(3);$('speed').oninput=e=>$('speedV').textContent=Number(e.target.value).toFixed(2)+'×';
+$('pause').onclick=()=>{running=!running;$('pause').textContent=running?'Hareketi durdur':'Hareketi başlat';$('status').textContent=running?'● CANLI SÜZÜLME AKTİF':'Ⅱ HAREKET DURAKLATILDI'};
+$('gust').onclick=()=>g=2.2;
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const v=b.dataset.view;camera.position.set(v==='side'?4.1:0,.1,v==='back'?-4.1:v==='side'?0:4.1);orbit.target.set(0,0,0);orbit.update()});
+function reset(){camera.position.set(0,.1,4.2);orbit.target.set(0,0,0);orbit.update()}$('reset').onclick=reset;
+$('shot').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.href=renderer.domElement.toDataURL('image/png');a.download='threadform-preview.png';a.click()};
+</script></body></html>
