@@ -66,14 +66,58 @@ transformed.z+=ripple*a*hem;
 transformed.y+=sin(uTime*1.4+position.x*3.0)*a*.18*hem;`);};
 material.customProgramCacheKey=()=> 'threadform-cloth';
 const garment=new THREE.Group();scene.add(garment);
-function shirtShape(){const s=new THREE.Shape();s.moveTo(-.48,.92);s.quadraticCurveTo(-.68,.88,-.88,.72);s.lineTo(-1.13,.18);s.quadraticCurveTo(-1.15,.1,-1.06,.06);s.lineTo(-.82,-.02);s.lineTo(-.63,.36);s.lineTo(-.59,-.9);s.quadraticCurveTo(0,-.98,.59,-.9);s.lineTo(.63,.36);s.lineTo(.82,-.02);s.lineTo(1.06,.06);s.quadraticCurveTo(1.15,.1,1.13,.18);s.lineTo(.88,.72);s.quadraticCurveTo(.68,.88,.48,.92);s.quadraticCurveTo(0,.72,-.48,.92);// Yaka boşluğu dış konturun içbükey kesimiyle oluşturulur.
-return s;}
-const geo=new THREE.ExtrudeGeometry(shirtShape(),{depth:.16,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.035,bevelThickness:.035,curveSegments:24});geo.computeVertexNormals();
-const body=new THREE.Mesh(geo,material);body.position.z=-.08;body.castShadow=true;garment.add(body);
-const collar=new THREE.Mesh(new THREE.TorusGeometry(.185,.026,14,56),new THREE.MeshStandardMaterial({color:'#365941',roughness:.92}));collar.position.set(0,.85,.13);garment.add(collar);
+
+/* Gerçek giysi hissi: ayrı ön/arka paneller, iki kol, yaka ve dikiş hatları. */
+const fabricCanvas=document.createElement('canvas');fabricCanvas.width=256;fabricCanvas.height=256;
+const fctx=fabricCanvas.getContext('2d');fctx.fillStyle='#ffffff';fctx.fillRect(0,0,256,256);
+for(let i=0;i<256;i+=3){fctx.strokeStyle=i%6?'rgba(90,105,92,.10)':'rgba(255,255,255,.8)';fctx.lineWidth=1;fctx.beginPath();fctx.moveTo(i,0);fctx.lineTo(i,256);fctx.stroke();fctx.beginPath();fctx.moveTo(0,i);fctx.lineTo(256,i);fctx.stroke();}
+const fabricTex=new THREE.CanvasTexture(fabricCanvas);fabricTex.wrapS=fabricTex.wrapT=THREE.RepeatWrapping;fabricTex.repeat.set(3,4);fabricTex.colorSpace=THREE.SRGBColorSpace;
+material.map=fabricTex;material.bumpMap=fabricTex;material.bumpScale=.012;material.roughness=.96;material.needsUpdate=true;
+const stitchMat=new THREE.MeshStandardMaterial({color:0xd7dfd5,roughness:1});
+const seamMat=new THREE.MeshStandardMaterial({color:0x344d3a,roughness:1});
+function panelGeometry(front=true){
+ const nx=34,ny=42,verts=[],uv=[],idx=[];
+ for(let j=0;j<=ny;j++){const v=j/ny,y0=-.91+v*1.68;
+  for(let i=0;i<=nx;i++){const u=i/nx,xn=u*2-1;
+   const width=.57+.055*Math.sin(v*Math.PI);
+   const x=xn*width;
+   const neckline=front?.18*Math.exp(-Math.pow(x/.19,2)):.075*Math.exp(-Math.pow(x/.19,2));
+   const y=y0-(v>.92?neckline*(v-.92)/.08:0);
+   const bulge=.055*(1-xn*xn)*Math.sin(v*Math.PI);
+   const z=(front?1:-1)*(.155+bulge);
+   verts.push(x,y,z);uv.push(u,v);
+  }
+ }
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,b,b+1,a+1);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+const frontPanel=new THREE.Mesh(panelGeometry(true),material);frontPanel.castShadow=true;garment.add(frontPanel);
+const backPanel=new THREE.Mesh(panelGeometry(false),material);backPanel.castShadow=true;garment.add(backPanel);
+function sleeveGeometry(side){
+ const rings=24,segments=32,verts=[],uv=[],idx=[];
+ for(let j=0;j<=rings;j++){const t=j/rings,x=side*(.48+.58*t),cy=.59-.30*t,cz=0,r=.235-.035*t;
+  for(let k=0;k<=segments;k++){const a=k/segments*Math.PI*2;verts.push(x,cy+Math.cos(a)*r,cz+Math.sin(a)*r*.78);uv.push(t,k/segments);}
+ }
+ for(let j=0;j<rings;j++)for(let k=0;k<segments;k++){const a=j*(segments+1)+k,b=a+segments+1;idx.push(a,a+1,b,a+1,b+1,b);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+for(const side of [-1,1]){const sleeve=new THREE.Mesh(sleeveGeometry(side),material);sleeve.castShadow=true;garment.add(sleeve);}
+function tube(points,r,mat=stitchMat){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(32,points.length*5),r,6,false),mat);garment.add(m);return m;}
+function ellipsePoints(rx,rz,y,n=96){return Array.from({length:n+1},(_,i)=>{const a=i/n*Math.PI*2;return [Math.cos(a)*rx,y,Math.sin(a)*rz]})}
+/* Yaka ribanası: boyun açıklığını çevreleyen eliptik örme bant. */
+const collarGeo=new THREE.TorusGeometry(1,.085,12,80);const collar=new THREE.Mesh(collarGeo,new THREE.MeshStandardMaterial({color:'#41664a',roughness:1,map:fabricTex,bumpMap:fabricTex,bumpScale:.01}));
+collar.rotation.x=Math.PI/2;collar.scale.set(.19,.085,1);collar.position.set(0,.675,0);garment.add(collar);
+/* Alt etek, omuz, kol ağzı ve yan dikişleri. */
+tube(ellipsePoints(.615,.17,-.88),.009,stitchMat);
+for(const side of [-1,1]){
+ tube([[side*.48,.75,.13],[side*.58,.66,.15],[side*.70,.48,.13]],.008,stitchMat);
+ tube([[side*.99,.29,.015],[side*1.02,.25,.015],[side*1.045,.22,.015]],.009,stitchMat);
+ tube([[side*.57,.72,.16],[side*.63,.42,.16],[side*.62,-.88,.12]],.006,seamMat);
+}
+/* Baskı kumaş yüzeyini takip eden hafif bombeli bir patch üzerinde durur. */
 const printCanvas=document.createElement('canvas');printCanvas.width=1024;printCanvas.height=512;const pc=printCanvas.getContext('2d');
 const printTex=new THREE.CanvasTexture(printCanvas);printTex.colorSpace=THREE.SRGBColorSpace;
-const printMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.52),new THREE.MeshBasicMaterial({map:printTex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));printMesh.position.set(0,.18,.135);printMesh.renderOrder=3;garment.add(printMesh);
+const pg=new THREE.BufferGeometry(),pv=[],pu=[],pi=[];for(let y=0;y<=12;y++)for(let x=0;x<=20;x++){const u=x/20,v=y/12,X=(u-.5)*.78,Y=.02+v*.48,Z=.16+.055*(1-Math.pow(X/.62,2))+.012*Math.sin(v*Math.PI);pv.push(X,Y,Z);pu.push(u,1-v);}for(let y=0;y<12;y++)for(let x=0;x<20;x++){const a=y*21+x,b=a+21;pi.push(a,a+1,b,a+1,b+1,b);}pg.setAttribute('position',new THREE.Float32BufferAttribute(pv,3));pg.setAttribute('uv',new THREE.Float32BufferAttribute(pu,2));pg.setIndex(pi);pg.computeVertexNormals();const printMesh=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({map:printTex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));printMesh.renderOrder=3;garment.add(printMesh);
 function drawPrint(){pc.clearRect(0,0,1024,512);pc.fillStyle='#f7f7ed';pc.font='900 78px system-ui';pc.textAlign='center';pc.textBaseline='middle';const words=$('print').value.split(' ');let line='',lines=[];for(const w of words){if((line+' '+w).trim().length>17){lines.push(line);line=w}else line+=(line?' ':'')+w}if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>pc.fillText(l,512,160+i*105,960));printTex.needsUpdate=true;}drawPrint();$('print').addEventListener('input',drawPrint);
 const hangerMat=new THREE.MeshStandardMaterial({color:'#d8ded9',metalness:.45,roughness:.32});
 const hanger=new THREE.Group();scene.add(hanger);const bar=new THREE.Mesh(new THREE.TorusGeometry(.72,.018,10,64,Math.PI),hangerMat);bar.scale.y=.56;bar.position.y=1.02;bar.rotation.z=Math.PI;hanger.add(bar);
