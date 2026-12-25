@@ -29,7 +29,7 @@ button{border:1px solid var(--line);background:#253329;color:#eaf2ec;padding:9px
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js';
 const $=id=>document.getElementById(id),view=$('view'),scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(34,1,.1,50);camera.position.set(0,.1,4.2);
+const camera=new THREE.PerspectiveCamera(34,1,.1,50);camera.position.set(0,.08,3.65);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;view.appendChild(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.target.set(0,0,0);
 scene.add(new THREE.HemisphereLight(0xeaf5ed,0x17231b,2));
@@ -48,7 +48,7 @@ transformed.z+=ripple*a*hem;
 transformed.y+=sin(uTime*1.4+position.x*3.0)*a*.18*hem;`);};
 material.customProgramCacheKey=()=> 'threadform-cloth';
 const garment=new THREE.Group();scene.add(garment);
-function shirtShape(){const s=new THREE.Shape();s.moveTo(-.48,.92);s.quadraticCurveTo(-.68,.88,-.88,.72);s.lineTo(-1.13,.18);s.quadraticCurveTo(-1.15,.1,-1.06,.06);s.lineTo(-.82,-.02);s.lineTo(-.63,.36);s.lineTo(-.59,-.9);s.quadraticCurveTo(0,-.98,.59,-.9);s.lineTo(.63,.36);s.lineTo(.82,-.02);s.lineTo(1.06,.06);s.quadraticCurveTo(1.15,.1,1.13,.18);s.lineTo(.88,.72);s.quadraticCurveTo(.68,.88,.48,.92);s.quadraticCurveTo(0,.72,-.48,.92);const n=new THREE.Path();n.absellipse(0,.86,.18,.115,0,Math.PI*2,true);s.holes.push(n);return s;}
+function shirtShape(){const s=new THREE.Shape();s.moveTo(-.48,.92);s.quadraticCurveTo(-.68,.88,-.88,.72);s.lineTo(-1.13,.18);s.quadraticCurveTo(-1.15,.1,-1.06,.06);s.lineTo(-.82,-.02);s.lineTo(-.63,.36);s.lineTo(-.59,-.9);s.quadraticCurveTo(0,-.98,.59,-.9);s.lineTo(.63,.36);s.lineTo(.82,-.02);s.lineTo(1.06,.06);s.quadraticCurveTo(1.15,.1,1.13,.18);s.lineTo(.88,.72);s.quadraticCurveTo(.68,.88,.48,.92);s.quadraticCurveTo(0,.72,-.48,.92);// Yaka boşluğu dış konturun içbükey kesimiyle oluşturulur.\nreturn s;}
 const geo=new THREE.ExtrudeGeometry(shirtShape(),{depth:.16,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.035,bevelThickness:.035,curveSegments:24});geo.computeVertexNormals();
 const body=new THREE.Mesh(geo,material);body.position.z=-.08;body.castShadow=true;garment.add(body);
 const collar=new THREE.Mesh(new THREE.TorusGeometry(.185,.026,14,56),new THREE.MeshStandardMaterial({color:'#365941',roughness:.92}));collar.position.set(0,.85,.13);garment.add(collar);
@@ -67,6 +67,6 @@ $('wind').oninput=e=>$('windV').textContent=Number(e.target.value).toFixed(2);$(
 $('pause').onclick=()=>{running=!running;$('pause').textContent=running?'Hareketi durdur':'Hareketi başlat';$('status').textContent=running?'● CANLI SÜZÜLME AKTİF':'Ⅱ HAREKET DURAKLATILDI'};
 $('gust').onclick=()=>g=2.2;
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const v=b.dataset.view;camera.position.set(v==='side'?4.1:0,.1,v==='back'?-4.1:v==='side'?0:4.1);orbit.target.set(0,0,0);orbit.update()});
-function reset(){camera.position.set(0,.1,4.2);orbit.target.set(0,0,0);orbit.update()}$('reset').onclick=reset;
+function reset(){camera.position.set(0,.08,3.65);orbit.target.set(0,0,0);orbit.update()}$('reset').onclick=reset;
 $('shot').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.href=renderer.domElement.toDataURL('image/png');a.download='threadform-preview.png';a.click()};
 </script></body></html>
