@@ -37,7 +37,11 @@ const key=new THREE.DirectionalLight(0xfff4e6,3);key.position.set(-3,4,4);scene.
 const rim=new THREE.DirectionalLight(0x9acba7,2);rim.position.set(2,2,-3);scene.add(rim);
 const uniforms={time:{value:0},wind:{value:.35},gust:{value:0},fl:{value:.06}};
 const material=new THREE.MeshStandardMaterial({color:$('color').value,roughness:.9,metalness:0,side:THREE.DoubleSide});
-material.onBeforeCompile=s=>{s.uniforms.uTime=uniforms.time;s.uniforms.uWind=uniforms.wind;s.uniforms.uGust=uniforms.gust;s.uniforms.uFloat=uniforms.fl;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;uniform float uWind;uniform float uGust;uniform float uFloat;').replace('#include <begin_vertex>',`#include <begin_vertex>
+material.onBeforeCompile=s=>{s.uniforms.uTime=uniforms.time;s.uniforms.uWind=uniforms.wind;s.uniforms.uGust=uniforms.gust;s.uniforms.uFloat=uniforms.fl;s.vertexShader=s.vertexShader.replace('#include <common>',\`#include <common>
+uniform float uTime;
+uniform float uWind;
+uniform float uGust;
+uniform float uFloat;\`).replace('#include <begin_vertex>',`#include <begin_vertex>
 float hem=1.0-smoothstep(-.85,.8,position.y);
 float edge=smoothstep(.05,.8,abs(position.x));
 float wave=sin(uTime*2.1+position.y*5.0+position.x*3.0);
